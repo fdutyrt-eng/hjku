@@ -1,0 +1,8 @@
+{
+  "name": "HealthVault",
+  "description": "A serene, Apple-style minimalist health tracking application with smart OCR test results scanning, detailed charts, and an eye-friendly, gentle medical-red theme.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
