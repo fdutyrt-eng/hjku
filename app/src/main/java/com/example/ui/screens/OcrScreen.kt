@@ -73,7 +73,7 @@ fun OcrScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(BackgroundLight)
+            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .testTag("ocr_screen")
     ) {

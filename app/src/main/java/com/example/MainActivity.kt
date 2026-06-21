@@ -165,8 +165,10 @@ class MainActivity : ComponentActivity() {
                                                 IndicatorsScreen(
                                                     user = user,
                                                     measurements = measurements,
+                                                    favorites = favorites,
                                                     selectedIndicatorId = selectedIndicatorId,
                                                     onIndicatorSelected = { selectedIndicatorId = it },
+                                                    onToggleFavorite = { viewModel.toggleFavorite(it) },
                                                     onAddEntryClick = { indicatorId ->
                                                         selectedIndicatorId = indicatorId
                                                         showAddDialog = true
@@ -191,9 +193,11 @@ class MainActivity : ComponentActivity() {
                                             }
                                             Tab.TIMELINE -> {
                                                 TimelineScreen(
-                                                    user,
-                                                    measurements,
-                                                    { mId -> viewModel.deleteMeasurement(mId) }
+                                                    user = user,
+                                                    measurements = measurements,
+                                                    ocrHistory = ocrHistory,
+                                                    onDeleteMeasurement = { mId -> viewModel.deleteMeasurement(mId) },
+                                                    onDeleteScan = { scanId -> viewModel.deleteScanHistory(scanId) }
                                                 )
                                             }
                                             Tab.PROFILE -> {

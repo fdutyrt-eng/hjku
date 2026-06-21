@@ -86,7 +86,7 @@ fun AddMeasurementDialog(
                     }
                 }
 
-                Divider(color = BackgroundLight)
+                Divider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
 
                 // Input item 1: Select Indicator Selector Dropdown
                 Text(
@@ -101,7 +101,7 @@ fun AddMeasurementDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
-                            .background(BackgroundLight)
+                            .background(MaterialTheme.colorScheme.background)
                             .border(1.dp, SoftPinkLight.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
                             .clickable { indicatorListExpanded = true }
                             .padding(16.dp)

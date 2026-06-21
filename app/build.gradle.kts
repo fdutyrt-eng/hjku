@@ -8,12 +8,12 @@ plugins {
 
 android {
   namespace = "com.example"
-  compileSdk { version = release(36) { minorApiLevel = 1 } }
+  compileSdk = 35
 
   defaultConfig {
     applicationId = "com.example"
     minSdk = 24
-    targetSdk = 36
+    targetSdk = 35
     versionCode = 1
     versionName = "1.0"
 
@@ -119,3 +119,21 @@ dependencies {
   "ksp"(libs.androidx.room.compiler)
   "ksp"(libs.moshi.kotlin.codegen)
 }
+
+
+// Restored clean gradle end block
+
+tasks.register("copyApkToRoot") {
+    dependsOn("assembleDebug")
+    doLast {
+        val apkFile = file("build/outputs/apk/debug/app-debug.apk")
+        if (apkFile.exists()) {
+            val destFile = file("${rootDir}/app-debug.apk")
+            apkFile.copyTo(destFile, overwrite = true)
+            println("APK successfully copied to root: ${destFile.absolutePath}")
+        } else {
+            error("APK not found in ${apkFile.absolutePath}")
+        }
+    }
+}
+

@@ -82,11 +82,12 @@ fun ProfileScreen(
 
     // Database reset warning dialog controls
     var showResetDialog by remember { mutableStateOf(false) }
+    var showSupportSheet by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(BackgroundLight)
+            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
@@ -459,22 +460,8 @@ fun ProfileScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(BackgroundLight)
-                        .clickable {
-                            try {
-                                val intent = Intent(Intent.ACTION_SENDTO).apply {
-                                    data = android.net.Uri.parse("mailto:${Loc.t("developerEmail", lang)}")
-                                    putExtra(Intent.EXTRA_SUBJECT, "HealthVault App Support")
-                                }
-                                context.startActivity(intent)
-                            } catch (e: Exception) {
-                                Toast.makeText(
-                                    context,
-                                    if (lang == "ru") "Почтовое приложение не установлено" else "No email application installed",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                        }
+                        .background(MaterialTheme.colorScheme.background)
+                        .clickable { showSupportSheet = true }
                         .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -486,9 +473,9 @@ fun ProfileScreen(
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = Loc.t("developerEmail", lang),
+                        text = if (lang == "ru") "Показать контактную почту" else "Show Contact Email",
                         fontSize = 13.sp,
-                        color = TextPrimaryDark,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -669,6 +656,119 @@ fun ProfileScreen(
                 }
             }
         )
+    }
+
+    if (showSupportSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showSupportSheet = false },
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Email,
+                    contentDescription = "",
+                    tint = SoftPinkPrimary,
+                    modifier = Modifier.size(48.dp)
+                )
+
+                Text(
+                    text = if (lang == "ru") "Контактная поддержка" else "Developer Support",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                Text(
+                    text = if (lang == "ru") 
+                        "Здравствуйте. В случае возникновения технических проблем или сбоев в работе приложения, вы можете обратиться к администрации приложения." 
+                        else "Hello. In case of technical issues or app failures, you can contact the app administration:",
+                    fontSize = 13.sp,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                val devEmail = "kvladlena18@gmail.com"
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            try {
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                val clip = android.content.ClipData.newPlainText("developer_email", devEmail)
+                                clipboard.setPrimaryClip(clip)
+                                Toast.makeText(
+                                    context,
+                                    if (lang == "ru") "Почта скопирована в буфер обмена!" else "Email copied to clipboard!",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            } catch (e: Exception) {
+                                e.printStackTrace()
+                            }
+                        },
+                    colors = CardDefaults.cardColors(containerColor = SoftPinkLight.copy(alpha = 0.3f)),
+                    shape = RoundedCornerShape(16.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, SoftPinkLight)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.ContentCopy,
+                            contentDescription = "Copy",
+                            tint = SoftPinkDark,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = devEmail,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = SoftPinkDark
+                        )
+                    }
+                }
+
+                Button(
+                    onClick = {
+                        try {
+                            val intent = Intent(Intent.ACTION_SENDTO).apply {
+                                data = android.net.Uri.parse("mailto:$devEmail")
+                                putExtra(Intent.EXTRA_SUBJECT, "HealthVault App Support")
+                            }
+                            context.startActivity(intent)
+                        } catch (e: Exception) {
+                            Toast.makeText(
+                                context,
+                                if (lang == "ru") "Почтовое приложение не установлено" else "No email application installed",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = SoftPinkPrimary)
+                ) {
+                    Text(
+                        text = if (lang == "ru") "Написать письмо" else "Send Direct Email",
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+        }
     }
 }
 

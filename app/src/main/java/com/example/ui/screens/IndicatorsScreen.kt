@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -36,13 +37,17 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+private val AmberGold = Color(0xFFFFB300)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun IndicatorsScreen(
     user: UserEntity,
     measurements: List<MeasurementEntity>,
+    favorites: Set<String>,
     selectedIndicatorId: String?,
     onIndicatorSelected: (String?) -> Unit,
+    onToggleFavorite: (String) -> Unit,
     onAddEntryClick: (String) -> Unit // pass the selected indicator to manual entry
 ) {
     val lang = user.language
@@ -55,6 +60,8 @@ fun IndicatorsScreen(
                 user = user,
                 indicator = indicator,
                 measurements = measurements.filter { it.indicatorId == selectedIndicatorId }.sortedBy { it.date },
+                favorites = favorites,
+                onToggleFavorite = onToggleFavorite,
                 onBack = { onIndicatorSelected(null) },
                 onAddClick = { onAddEntryClick(selectedIndicatorId) }
             )
@@ -77,7 +84,7 @@ fun IndicatorsScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(BackgroundLight)
+            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .padding(horizontal = 20.dp)
             .testTag("indicators_screen"),
@@ -200,6 +207,20 @@ fun IndicatorsScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                val isFav = favorites.contains(indicator.id)
+                IconButton(
+                    onClick = { onToggleFavorite(indicator.id) },
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = "Toggle Favorite",
+                        tint = if (isFav) AmberGold else Color(0xFFCCCCCC),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(4.dp))
+
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = indicator.getName(lang),
@@ -223,31 +244,41 @@ fun IndicatorsScreen(
                     )
                 }
 
-                if (latestVal != null) {
-                    val status = indicator.checkStatus(latestVal.value, user.gender)
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(
-                            text = latestVal.value.toString(),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = status.color
-                        )
-                        Text(
-                            text = indicator.unit,
-                            fontSize = 10.sp,
-                            color = status.color,
-                            fontWeight = FontWeight.Bold
-                        )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    if (latestVal != null) {
+                        val status = indicator.checkStatus(latestVal.value, user.gender)
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(
+                                text = latestVal.value.toString(),
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = status.color
+                            )
+                            Text(
+                                text = indicator.unit,
+                                fontSize = 10.sp,
+                                color = status.color,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
-                } else {
+
                     Box(
                         modifier = Modifier
                             .size(32.dp)
-                            .background(BackgroundLight, CircleShape)
+                            .background(MaterialTheme.colorScheme.background, CircleShape)
                             .clickable { onAddEntryClick(indicator.id) },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = "", tint = SoftPinkDark, modifier = Modifier.size(16.dp))
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = "Add Log",
+                            tint = SoftPinkPrimary,
+                            modifier = Modifier.size(16.dp)
+                        )
                     }
                 }
             }
@@ -260,6 +291,8 @@ fun IndicatorDetailsView(
     user: UserEntity,
     indicator: Indicator,
     measurements: List<MeasurementEntity>, // past logs sorted ascending
+    favorites: Set<String>,
+    onToggleFavorite: (String) -> Unit,
     onBack: () -> Unit,
     onAddClick: () -> Unit
 ) {
@@ -271,10 +304,8 @@ fun IndicatorDetailsView(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(BackgroundLight)
-            .statusBarsPadding()
-            .padding(horizontal = 20.dp)
-            .testTag("indicator_details_screen"),
+            .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         contentPadding = PaddingValues(bottom = 90.dp)
     ) {
@@ -283,19 +314,32 @@ fun IndicatorDetailsView(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(top = 16.dp, end = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = TextPrimaryDark)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = TextPrimaryDark)
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = indicator.getName(lang),
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimaryDark
+                    )
                 }
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = indicator.getName(lang),
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimaryDark
-                )
+
+                val isFav = favorites.contains(indicator.id)
+                IconButton(onClick = { onToggleFavorite(indicator.id) }) {
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = "Toggle Favorite",
+                        tint = if (isFav) AmberGold else Color(0xFFCCCCCC),
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
             }
         }
 
